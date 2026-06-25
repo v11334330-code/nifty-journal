@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#070B14"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="NiftyJournal"/>
+<title>Nifty Journal</title>
+<style>
+:root{
+  --bg:#070B14;--surface:#0F1623;--card:#131C2E;--border:#1A2540;
+  --accent:#38BDF8;--green:#4ADE80;--red:#F87171;--orange:#FB923C;
+  --yellow:#FBBF24;--text:#E2E8F0;--muted:#475569;--subtle:#64748B;
+  --ce:#3B82F6;--pe:#EF4444;--sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,'Segoe UI',sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:440px;margin:0 auto}
+
+/* HEADER */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 15px 0;flex-shrink:0}
+.hdr-top{display:flex;align-items:center;gap:10;margin-bottom:12px}
+.logo{width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,var(--ce),var(--accent));
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex-shrink:0}
+.title-box{flex:1}
+.app-title{font-size:17px;font-weight:800;color:#fff;line-height:1.2}
+.app-sub{font-size:11px;color:var(--muted)}
+.pnl-badge{padding:5px 13px;border-radius:9px;border:1.5px solid;font-weight:800;font-size:14px;white-space:nowrap}
+.pnl-g{background:#081A10;border-color:#16a34a;color:var(--green)}
+.pnl-r{background:#1C0808;border-color:#dc2626;color:var(--red)}
+
+/* NAV */
+.nav{display:flex}
+.nb{flex:1;padding:9px 2px 10px;background:none;border:none;
+  border-bottom:2.5px solid transparent;color:var(--muted);
+  font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s;letter-spacing:.3px}
+.nb.on{border-bottom-color:var(--accent);color:var(--accent)}
+
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:13px 14px calc(14px + var(--sb))}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:14px 15px;margin-bottom:11px}
+
+/* CHIPS */
+.chip-lbl{font-size:10px;color:var(--subtle);font-weight:700;
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.chip{padding:7px 13px;border-radius:20px;border:1.5px solid var(--border);
+  background:#111D30;color:#94A3B8;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .12s;font-family:inherit}
+.chip.on{background:#0F2A3F;border-color:var(--accent);color:var(--accent)}
+
+/* TYPE BTNS */
+.type-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tb{padding:14px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--card);color:var(--muted);font-size:16px;font-weight:800;
+  cursor:pointer;transition:all .15s;font-family:inherit;line-height:1.4}
+.tb-ce{background:#112040;border:2px solid var(--ce)!important;color:#60A5FA}
+.tb-pe{background:#2A0E0E;border:2px solid var(--pe)!important;color:var(--red)}
+.tb-sub{font-size:11px;font-weight:600;opacity:.7;margin-top:2px}
+
+/* INPUT */
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+.ig1{grid-template-columns:1fr}
+.fld label{display:block;font-size:10px;color:var(--subtle);font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.fld input,.fld textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);
+  border-radius:9px;padding:11px 12px;color:var(--text);font-size:15px;
+  outline:none;font-family:inherit;transition:border-color .15s}
+.fld input:focus,.fld textarea:focus{border-color:var(--accent)}
+.fld textarea{resize:none;height:70px;padding-top:10px}
+.section-divider{font-size:11px;color:var(--accent);font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+
+/* PREVIEW */
+.preview{background:#081C10;border:1px solid #16a34a;border-radius:12px;
+  padding:13px 16px;display:flex;gap:24px;margin-bottom:13px;align-items:center}
+.plbl{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:3px}
+.pval-g{font-size:22px;font-weight:900;color:var(--green)}
+.pval-r{font-size:22px;font-weight:900;color:var(--red)}
+.pval-b{font-size:22px;font-weight:900;color:var(--accent)}
+
+/* BTNS */
+.btn-p{width:100%;padding:15px;background:linear-gradient(135deg,var(--ce),var(--accent));
+  border:none;border-radius:13px;color:#fff;font-size:16px;font-weight:800;
+  cursor:pointer;margin-bottom:10px;font-family:inherit}
+.btn-o{width:100%;padding:13px;background:transparent;border:1.5px solid var(--border);
+  border-radius:13px;color:var(--subtle);font-size:15px;font-weight:600;
+  cursor:pointer;font-family:inherit}
+
+/* FILTER ROW */
+.filter-row{display:flex;gap:7px;margin-bottom:13px}
+.filt{padding:5px 13px;border-radius:8px;border:none;cursor:pointer;
+  font-weight:700;font-size:12px;font-family:inherit;
+  background:var(--card);color:var(--muted);transition:all .15s}
+.filt.on-all{background:#1A2540;color:var(--accent)}
+.filt.on-ce{background:#1A3560;color:#60A5FA}
+.filt.on-pe{background:#3A1010;color:var(--red)}
+
+/* TRADE CARD */
+.tc{border:1px solid var(--border);border-left:4px solid;
+  border-radius:13px;padding:13px 14px;margin-bottom:10px}
+.tc-w{background:#081C10;border-left-color:var(--green)}
+.tc-l{background:#1C0808;border-left-color:var(--red)}
+.tc-n{background:var(--card);border-left-color:var(--subtle)}
+.tc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.badge{padding:3px 9px;border-radius:6px;font-size:11px;font-weight:800}
+.b-ce{background:#1A3560;color:#60A5FA}
+.b-pe{background:#3A1010;color:var(--red)}
+.tc-date{font-size:12px;color:var(--muted)}
+.tc-pnl{font-size:18px;font-weight:900}
+.tc-pnl-g{color:var(--green)}
+.tc-pnl-r{color:var(--red)}
+.tc-pnl-n{color:var(--subtle)}
+.tc-setup{font-size:14px;font-weight:700;color:var(--text);margin-bottom:7px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+.tag{padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600}
+.tag-m{background:#1A2540;color:#94A3B8}
+.tag-e{background:#3D1800;color:var(--orange)}
+.tag-x{background:#141C2E;color:var(--subtle)}
+.tc-detail{font-size:12px;color:var(--muted);margin-bottom:5px}
+.tc-note{font-size:12px;color:var(--subtle);font-style:italic;
+  background:var(--bg);border-radius:7px;padding:6px 9px;margin-bottom:8px}
+.act-row{display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
+.ab{padding:6px 14px;border-radius:7px;border:none;font-size:12px;
+  font-weight:700;cursor:pointer;font-family:inherit}
+.ab-ed{background:#1A2540;color:var(--text)}
+.ab-dl{background:#3D1010;color:#FCA5A5}
+.ab-cf{background:#7A1010;color:#FCA5A5}
+.ab-cn{background:#1A2540;color:var(--muted)}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 14px}
+.stat-lbl{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:5px}
+.stat-val{font-size:21px;font-weight:900}
+.mini-row{display:flex;gap:10px;margin-bottom:12px}
+.mini-stat{flex:1;background:var(--card);border:1px solid var(--border);border-radius:11px;
+  padding:11px 12px;text-align:center}
+.mini-lbl{font-size:10px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.mini-val{font-size:16px;font-weight:900}
+.a-row{display:flex;justify-content:space-between;align-items:center;
+  padding:11px 0;border-bottom:1px solid var(--border)}
+.a-row:last-child{border-bottom:none}
+.a-name{font-size:13px;font-weight:700;color:var(--text)}
+.a-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.a-pnl{font-size:15px;font-weight:800}
+.box-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:11px}
+.warn-box{background:#2A1200;border:1px solid var(--orange);border-radius:13px;
+  padding:13px 15px;margin-bottom:10px}
+.warn-title{font-size:13px;font-weight:800;color:var(--orange);margin-bottom:5px}
+.warn-text{font-size:12px;color:#FED7AA;line-height:1.6}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px}
+.empty-icon{font-size:52px;margin-bottom:14px}
+.empty-title{font-size:18px;font-weight:700;color:var(--subtle);margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  background:#0A2318;border:1px solid #16a34a;color:var(--green);
+  padding:10px 22px;border-radius:22px;font-size:13px;font-weight:700;
+  z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+
+/* SECTION TITLE */
+.sec-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:14px}
+.sec-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+
+/* Export btn */
+.export-btn{padding:6px 14px;border-radius:9px;background:#1A2540;
+  border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="logo">N</div>
+      <div class="title-box">
+        <div class="app-title">Nifty Journal</div>
+        <div class="app-sub">Psychology &amp; P&amp;L Tracker</div>
+      </div>
+      <div class="pnl-badge pnl-g" id="pnl-badge">₹0</div>
+    </div>
+    <div class="nav">
+      <button class="nb on" id="nb-j" onclick="go('journal')">📋 Trades</button>
+      <button class="nb"    id="nb-a" onclick="go('add')">➕ Add</button>
+      <button class="nb"    id="nb-s" onclick="go('stats')">📊 Stats</button>
+    </div>
+  </div>
+  <div class="scroll" id="scr"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SK='nj_v3';
+const SETUPS=['Breakout Retest','Support Bounce','Resistance Reject','Opening Range','Other'];
+const MINDSETS=['Followed Plan ✅','FOMO 🏃','Revenge 😡','Hesitant 🤔','Overconfident 😎','Anxious 😰'];
+const EXITS=['Target Hit ✅','SL Hit ❌','Early Exit ⚠️','Time SL 2:45','Manual Exit'];
+
+let trades=[], view='journal', editId=null, delId=null, filterType='ALL';
+let F=fresh();
+
+function fresh(){
+  const now=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  const time=pad(now.getHours())+':'+pad(now.getMinutes());
+  return {date:now.toISOString().split('T')[0],time,type:'CE',
+    setup:SETUPS[0],mindset:MINDSETS[0],exitReason:EXITS[0],
+    entryNifty:'',entryPremium:'',slNifty:'',targetNifty:'',
+    exitNifty:'',exitPremium:'',qty:'50',notes:''};
+}
+
+// Storage
+function load(){try{const d=localStorage.getItem(SK);if(d)trades=JSON.parse(d);}catch(e){}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(trades));}catch(e){}}
+
+// Calc
+function pnl(ep,xp,q){
+  ep=parseFloat(ep);xp=parseFloat(xp);q=parseInt(q);
+  return(!ep||!xp||!q)?null:(xp-ep)*q;
+}
+function rr(e,s,t){
+  e=parseFloat(e);s=parseFloat(s);t=parseFloat(t);
+  if(!e||!s||!t)return null;
+  const risk=Math.abs(e-s),rwd=Math.abs(t-e);
+  return risk>0?+(rwd/risk).toFixed(2):null;
+}
+function fmt(n){return Math.abs(Math.round(n)).toLocaleString('en-IN');}
+function fmtP(n){
+  if(n===null||n===undefined)return'—';
+  const v=Math.round(n);
+  return(v>=0?'+':'-')+'₹'+fmt(v);
+}
+
+// Toast
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2400);
+}
+
+// Nav
+function go(v){
+  view=v;
+  ['j','a','s'].forEach(k=>document.getElementById('nb-'+k).classList.remove('on'));
+  document.getElementById('nb-'+(v==='journal'?'j':v==='add'?'a':'s')).classList.add('on');
+  document.getElementById('nb-a').textContent=editId?'✏️ Edit':'➕ Add';
+  render();
+  document.getElementById('scr').scrollTop=0;
+}
+
+// Stats
+function getStats(){
+  const total=trades.length;
+  const totalPnL=trades.reduce((s,t)=>s+(t.pnl||0),0);
+  const wins=trades.filter(t=>t.pnl>0);
+  const losses=trades.filter(t=>t.pnl<0);
+  const early=trades.filter(t=>t.exitReason==='Early Exit ⚠️').length;
+  const wr=total?Math.round(wins.length/total*100):0;
+  const avgW=wins.length?wins.reduce((s,t)=>s+t.pnl,0)/wins.length:null;
+  const avgL=losses.length?losses.reduce((s,t)=>s+t.pnl,0)/losses.length:null;
+  const cePnL=trades.filter(t=>t.type==='CE').reduce((s,t)=>s+(t.pnl||0),0);
+  const pePnL=trades.filter(t=>t.type==='PE').reduce((s,t)=>s+(t.pnl||0),0);
+  return{total,totalPnL,wins:wins.length,losses:losses.length,early,wr,avgW,avgL,cePnL,pePnL};
+}
+
+// Badge
+function badge(){
+  const{totalPnL}=getStats();
+  const el=document.getElementById('pnl-badge');
+  el.textContent=(totalPnL>=0?'+':'-')+'₹'+fmt(totalPnL);
+  el.className='pnl-badge '+(totalPnL>=0?'pnl-g':'pnl-r');
+}
+
+// Chips
+function chips(key,opts,form){
+  return`<div class="chips">${opts.map(o=>`<button class="chip${form[key]===o?' on':''}" onclick="sf(${JSON.stringify(key)},${JSON.stringify(o)})">${o}</button>`).join('')}</div>`;
+}
+
+// Set form field
+function sf(k,v){
+  F[k]=v;
+  if(['type','mindset','setup','exitReason'].includes(k))renderAdd();
+  else renderPreview();
+}
+
+// Save trade
+function saveTrade(){
+  if(!F.entryPremium||!F.exitPremium){toast('⚠️ Premium Buy & Sell required!');return;}
+  const t={...F,id:editId||Date.now().toString(),
+    pnl:pnl(F.entryPremium,F.exitPremium,F.qty),
+    rr:rr(F.entryNifty,F.slNifty,F.targetNifty)};
+  if(editId){
+    trades=trades.map(x=>x.id===editId?t:x);
+    toast('✅ Trade updated!');
+  }else{
+    trades=[t,...trades];
+    toast('✅ Trade saved!');
+  }
+  save();editId=null;F=fresh();go('journal');
+}
+
+function editTrade(id){
+  const t=trades.find(x=>x.id===id);if(!t)return;
+  F={...t};editId=id;go('add');
+}
+
+function cancelEdit(){editId=null;F=fresh();go('journal');}
+
+function setDel(id){delId=id;render();}
+function cancelDel(){delId=null;render();}
+function confirmDel(id){
+  trades=trades.filter(t=>t.id!==id);delId=null;
+  save();toast('🗑️ Deleted');render();badge();
+}
+
+function setFilter(f){filterType=f;render();}
+
+// Export CSV
+function exportCSV(){
+  if(!trades.length){toast('⚠️ No trades to export');return;}
+  const h='Date,Time,Type,Setup,Mindset,Spot Entry,Premium Buy,Spot SL,Spot Target,Spot Exit,Premium Sell,Qty,P&L,R:R,Exit Reason,Early Exit,Notes';
+  const rows=trades.map(t=>[
+    t.date,t.time,t.type,t.setup,t.mindset,
+    t.entryNifty,t.entryPremium,t.slNifty,t.targetNifty,
+    t.exitNifty,t.exitPremium,t.qty,
+    t.pnl!==null?Math.round(t.pnl):'',
+    t.rr||'',t.exitReason,
+    t.exitReason==='Early Exit ⚠️'?'YES':'no',
+    '"'+(t.notes||'')+'"'
+  ].join(','));
+  const csv='data:text/csv;charset=utf-8,'+encodeURIComponent(h+'\n'+rows.join('\n'));
+  const a=document.createElement('a');a.href=csv;a.download='NiftyJournal.csv';a.click();
+  toast('📥 CSV exported!');
+}
+
+// ─── RENDER ADD ────────────────────────────────────────────
+function renderAdd(){
+  const pvPnL=pnl(F.entryPremium,F.exitPremium,F.qty);
+  const pvRR=rr(F.entryNifty,F.slNifty,F.targetNifty);
+  const preview=(pvPnL!==null||pvRR!==null)?`
+    <div class="preview">
+      ${pvRR?`<div><div class="plbl">Risk:Reward</div><div class="pval-b">1:${pvRR}</div></div>`:''}
+      ${pvPnL!==null?`<div><div class="plbl">Est. P&L</div>
+        <div class="${pvPnL>=0?'pval-g':'pval-r'}">${pvPnL>=0?'+':'-'}₹${fmt(pvPnL)}</div></div>`:''}
+    </div>`:'';
+
+  document.getElementById('scr').innerHTML=`
+    <div class="sec-title">${editId?'✏️ Edit Trade':'➕ New Trade'}</div>
+    <div class="type-row">
+      <button class="tb${F.type==='CE'?' tb-ce':''}" onclick="sf('type','CE')">
+        📈 CE<div class="tb-sub">Bullish Call</div></button>
+      <button class="tb${F.type==='PE'?' tb-pe':''}" onclick="sf('type','PE')">
+        📉 PE<div class="tb-sub">Bearish Put</div></button>
+    </div>
+    <div class="card">
+      <div class="chip-lbl">🧠 Mindset Before Entry</div>${chips('mindset',MINDSETS,F)}
+      <div class="chip-lbl">🎯 Setup / Strategy</div>${chips('setup',SETUPS,F)}
+      <div class="chip-lbl">🚪 Exit Reason</div>${chips('exitReason',EXITS,F)}
+    </div>
+    <div class="card">
+      <div class="ig">
+        <div class="fld"><label>📅 Date</label>
+          <input type="date" value="${F.date}" oninput="F.date=this.value"/></div>
+        <div class="fld"><label>⏰ Time</label>
+          <input type="time" value="${F.time}" oninput="F.time=this.value"/></div>
+      </div>
+      <div class="section-divider">Entry</div>
+      <div class="ig">
+        <div class="fld"><label>Spot Entry</label>
+          <input type="number" inputmode="decimal" placeholder="24500" value="${F.entryNifty}"
+            oninput="F.entryNifty=this.value;renderPreview()"/></div>
+        <div class="fld"><label>Premium Buy ₹</label>
+          <input type="number" inputmode="decimal" placeholder="150" value="${F.entryPremium}"
+            oninput="F.entryPremium=this.value;renderPreview()"/></div>
+      </div>
+      <div class="ig">
+        <div class="fld"><label>Spot SL</label>
+          <input type="number" inputmode="decimal" placeholder="24380" value="${F.slNifty}"
+            oninput="F.slNifty=this.value;renderPreview()"/></div>
+        <div class="fld"><label>Spot Target</label>
+          <input type="number" inputmode="decimal" placeholder="24720" value="${F.targetNifty}"
+            oninput="F.targetNifty=this.value;renderPreview()"/></div>
+      </div>
+      <div class="section-divider" style="color:var(--green)">Exit</div>
+      <div class="ig">
+        <div class="fld"><label>Spot Exit</label>
+          <input type="number" inputmode="decimal" placeholder="24700" value="${F.exitNifty}"
+            oninput="F.exitNifty=this.value"/></div>
+        <div class="fld"><label>Premium Sell ₹</label>
+          <input type="number" inputmode="decimal" placeholder="240" value="${F.exitPremium}"
+            oninput="F.exitPremium=this.value;renderPreview()"/></div>
+      </div>
+      <div class="ig ig1">
+        <div class="fld"><label>Qty (units) e.g. 25 or 50</label>
+          <input type="number" inputmode="numeric" placeholder="50" value="${F.qty}"
+            oninput="F.qty=this.value;renderPreview()"/></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="fld"><label>📝 Notes / Observations</label>
+        <textarea placeholder="Kya galat hua? Premature exit? Kya sahi hua?"
+          oninput="F.notes=this.value">${F.notes||''}</textarea>
+      </div>
+    </div>
+    <div id="prev-area">${preview}</div>
+    <button class="btn-p" onclick="saveTrade()">${editId?'Update Trade ✓':'Save Trade ✓'}</button>
+    ${editId?`<button class="btn-o" onclick="cancelEdit()">Cancel</button>`:''}
+    <div style="height:16px"></div>`;
+}
+
+function renderPreview(){
+  const el=document.getElementById('prev-area');if(!el)return;
+  const pvPnL=pnl(F.entryPremium,F.exitPremium,F.qty);
+  const pvRR=rr(F.entryNifty,F.slNifty,F.targetNifty);
+  el.innerHTML=(pvPnL!==null||pvRR!==null)?`
+    <div class="preview">
+      ${pvRR?`<div><div class="plbl">Risk:Reward</div><div class="pval-b">1:${pvRR}</div></div>`:''}
+      ${pvPnL!==null?`<div><div class="plbl">Est. P&L</div>
+        <div class="${pvPnL>=0?'pval-g':'pval-r'}">${pvPnL>=0?'+':'-'}₹${fmt(pvPnL)}</div></div>`:''}
+    </div>`:'';
+}
+
+// ─── RENDER JOURNAL ────────────────────────────────────────
+function renderJournal(){
+  const filtered=filterType==='ALL'?trades:trades.filter(t=>t.type===filterType);
+  const filterBtns=`
+    <div class="filter-row">
+      <button class="filt${filterType==='ALL'?' on-all':''}" onclick="setFilter('ALL')">All</button>
+      <button class="filt${filterType==='CE'?' on-ce':''}" onclick="setFilter('CE')">📈 CE</button>
+      <button class="filt${filterType==='PE'?' on-pe':''}" onclick="setFilter('PE')">📉 PE</button>
+      <button class="export-btn" onclick="exportCSV()">📥 CSV</button>
+    </div>`;
+
+  if(!filtered.length){
+    return filterBtns+`<div class="empty">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">No Trades</div>
+      <div class="empty-sub">${filterType!=='ALL'?filterType+' trades nahi hain':'Add tab se pehla trade log karo'}</div>
+    </div>`;
+  }
+
+  const cards=filtered.map(t=>{
+    const v=t.pnl||0;
+    const cls=v>0?'tc-w':v<0?'tc-l':'tc-n';
+    const pCls=v>0?'tc-pnl-g':v<0?'tc-pnl-r':'tc-pnl-n';
+    const isE=t.exitReason==='Early Exit ⚠️';
+    const isDel=delId===t.id;
+    return`<div class="tc ${cls}">
+      <div class="tc-head">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge b-${t.type.toLowerCase()}">${t.type}</span>
+          <span class="tc-date">${t.date}${t.time?' '+t.time:''}</span>
+        </div>
+        <span class="tc-pnl ${pCls}">${v>0?'+':v<0?'-':''}₹${fmt(v)}</span>
+      </div>
+      <div class="tc-setup">${t.setup}</div>
+      <div class="tags">
+        <span class="tag tag-m">🧠 ${t.mindset}</span>
+        ${isE?'<span class="tag tag-e">⚠️ Early Exit</span>':''}
+        <span class="tag tag-x">${t.exitReason}</span>
+      </div>
+      <div class="tc-detail">Buy ₹${t.entryPremium} → Sell ₹${t.exitPremium}${t.qty?' · Qty '+t.qty:''}${t.rr?' · RR 1:'+t.rr:''}</div>
+      ${t.notes?`<div class="tc-note">"${t.notes}"</div>`:''}
+      <div class="act-row">
+        <button class="ab ab-ed" onclick="editTrade('${t.id}')">Edit</button>
+        ${isDel
+          ?`<button class="ab ab-cf" onclick="confirmDel('${t.id}')">Confirm?</button>
+             <button class="ab ab-cn" onclick="cancelDel()">Nahi</button>`
+          :`<button class="ab ab-dl" onclick="setDel('${t.id}')">Delete</button>`}
+      </div>
+    </div>`;
+  }).join('');
+
+  return filterBtns+cards;
+}
+
+// ─── RENDER STATS ──────────────────────────────────────────
+function renderStats(){
+  const{total,totalPnL,wins,losses,early,wr,avgW,avgL,cePnL,pePnL}=getStats();
+
+  const statItems=[
+    ['Total Trades',total,'var(--accent)'],
+    ['Win Rate',wr+'%',wr>=50?'var(--green)':'var(--red)'],
+    ['Total P&L',fmtP(totalPnL),totalPnL>=0?'var(--green)':'var(--red)'],
+    ['Early Exits',early,early>0?'var(--orange)':'var(--green)'],
+    ['Avg Win',avgW!==null?'+₹'+fmt(avgW):'—','var(--green)'],
+    ['Avg Loss',avgL!==null?'-₹'+fmt(Math.abs(avgL)):'—','var(--red)'],
+  ];
+
+  const grid=statItems.map(([l,v,c])=>`
+    <div class="stat-box">
+      <div class="stat-lbl">${l}</div>
+      <div class="stat-val" style="color:${c}">${v}</div>
+    </div>`).join('');
+
+  const ceColor=cePnL>=0?'var(--green)':'var(--red)';
+  const peColor=pePnL>=0?'var(--green)':'var(--red)';
+
+  const mini=`<div class="mini-row">
+    <div class="mini-stat" style="border-top:3px solid var(--ce)">
+      <div class="mini-lbl">📈 CE P&L</div>
+      <div class="mini-val" style="color:${ceColor}">${fmtP(cePnL)}</div>
+    </div>
+    <div class="mini-stat" style="border-top:3px solid var(--pe)">
+      <div class="mini-lbl">📉 PE P&L</div>
+      <div class="mini-val" style="color:${peColor}">${fmtP(pePnL)}</div>
+    </div>
+  </div>`;
+
+  if(!total){
+    return`<div class="sec-title">📊 Analytics</div>${mini}
+      <div class="stat-grid">${grid}</div>
+      <div class="empty" style="padding:30px 20px">
+        <div class="empty-sub">Trades log karo tab analytics dikhega</div>
+      </div>`;
+  }
+
+  const mindsetRows=MINDSETS.filter(m=>trades.some(t=>t.mindset===m)).map(m=>{
+    const mt=trades.filter(t=>t.mindset===m);
+    const mp=mt.reduce((s,t)=>s+(t.pnl||0),0);
+    const mw=mt.filter(t=>t.pnl>0).length;
+    return`<div class="a-row">
+      <div>
+        <div class="a-name">${m}</div>
+        <div class="a-sub">${mt.length} trades · ${Math.round(mw/mt.length*100)}% win</div>
+      </div>
+      <div class="a-pnl" style="color:${mp>=0?'var(--green)':'var(--red)'}">${fmtP(mp)}</div>
+    </div>`;
+  }).join('');
+
+  const setupRows=SETUPS.filter(m=>trades.some(t=>t.setup===m)).map(m=>{
+    const mt=trades.filter(t=>t.setup===m);
+    const mp=mt.reduce((s,t)=>s+(t.pnl||0),0);
+    const mw=mt.filter(t=>t.pnl>0).length;
+    return`<div class="a-row">
+      <div>
+        <div class="a-name">${m}</div>
+        <div class="a-sub">${mt.length} trades · ${Math.round(mw/mt.length*100)}% win</div>
+      </div>
+      <div class="a-pnl" style="color:${mp>=0?'var(--green)':'var(--red)'}">${fmtP(mp)}</div>
+    </div>`;
+  }).join('');
+
+  const exitRows=EXITS.filter(m=>trades.some(t=>t.exitReason===m)).map(m=>{
+    const mt=trades.filter(t=>t.exitReason===m);
+    const mp=mt.reduce((s,t)=>s+(t.pnl||0),0);
+    const mw=mt.filter(t=>t.pnl>0).length;
+    return`<div class="a-row">
+      <div>
+        <div class="a-name">${m}</div>
+        <div class="a-sub">${mt.length} trades · ${Math.round(mw/mt.length*100)}% win</div>
+      </div>
+      <div class="a-pnl" style="color:${mp>=0?'var(--green)':'var(--red)'}">${fmtP(mp)}</div>
+    </div>`;
+  }).join('');
+
+  const earlyWarn=early>0?`<div class="warn-box">
+    <div class="warn-title">⚠️ Early Exit Alert — ${early} trades</div>
+    <div class="warn-text">Tune ${early} trades premature exit ki hain. Rule: SL na lage ya target na aaye tab tak mat nikalna. Yahi teri biggest weakness hai — journal mein track karta reh.</div>
+  </div>`:'';
+
+  return`
+    <div class="sec-title">📊 Analytics</div>
+    ${mini}
+    <div class="stat-grid">${grid}</div>
+    ${earlyWarn}
+    <div class="card"><div class="box-title">🧠 Mindset vs P&L</div>${mindsetRows||'<div style="color:var(--muted);font-size:13px">No data</div>'}</div>
+    <div class="card"><div class="box-title">🎯 Setup Performance</div>${setupRows||'<div style="color:var(--muted);font-size:13px">No data</div>'}</div>
+    <div class="card"><div class="box-title">🚪 Exit Reason Breakdown</div>${exitRows||'<div style="color:var(--muted);font-size:13px">No data</div>'}</div>`;
+}
+
+// ─── RENDER ────────────────────────────────────────────────
+function render(){
+  badge();
+  const scr=document.getElementById('scr');
+  if(view==='add')renderAdd();
+  else if(view==='journal')scr.innerHTML=renderJournal();
+  else if(view==='stats')scr.innerHTML=renderStats();
+}
+
+load();render();
+</script>
+</body>
+</html>
